@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VKB Bakery — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #fdf6ee;
+      --brown: #3b1f0e;
+      --gold: #c8860a;
+      --gold-light: #f5c842;
+      --rose: #e8736a;
+      --green: #2e7d52;
+      --red: #c0392b;
+      --card: #fffaf4;
+      --border: #e8d9c5;
+      --text: #2c1a0e;
+      --muted: #8a6f58;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--brown);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(59,31,14,0.3);
+    }
+    header .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header .logo img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+    }
+    header .logo-text h1 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-light);
+      font-size: 20px;
+      line-height: 1;
+    }
+    header .logo-text span {
+      color: #c4a882;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    header .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge-count {
+      background: var(--gold);
+      color: var(--brown);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      color: var(--brown);
+      margin-bottom: 8px;
+    }
+    .page-sub {
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 24px rgba(59,31,14,0.08);
+      position: sticky;
+      top: 90px;
+    }
+
+    .form-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--brown);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,134,10,0.1);
+    }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Image Upload */
+    .image-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+      position: relative;
+    }
+    .image-upload-area:hover {
+      border-color: var(--gold);
+      background: #fffbf5;
+    }
+    .image-upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon { font-size: 28px; margin-bottom: 6px; }
+    .upload-text { font-size: 13px; color: var(--muted); }
+    .upload-text strong { color: var(--gold); }
+
+    #image-preview {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      gap: 16px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .toggle-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--brown);
+      color: var(--gold-light);
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-submit:hover {
+      background: var(--gold);
+      color: var(--brown);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(200,134,10,0.3);
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .form-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+    .form-msg.success { background: #e8f5e9; color: var(--green); display: block; }
+    .form-msg.error { background: #fdecea; color: var(--red); display: block; }
+
+    /* ── ITEMS GRID ── */
+    .items-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--brown);
+      margin-bottom: 6px;
+    }
+    .items-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--brown);
+      color: var(--gold-light);
+      border-color: var(--brown);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(59,31,14,0.06);
+      transition: all 0.25s;
+      animation: fadeIn 0.4s ease;
+    }
+    .item-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 28px rgba(59,31,14,0.14);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      background: #f0e6d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      position: relative;
+    }
+    .item-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .item-img .no-img {
+      font-size: 36px;
+    }
+
+    .item-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--gold);
+      color: var(--brown);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+    .unavailable-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .item-info {
+      padding: 12px 14px;
+    }
+    .item-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--brown);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .item-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .item-cat {
+      font-size: 11px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      padding: 0 14px 12px;
+    }
+    .btn-delete {
+      flex: 1;
+      padding: 7px;
+      background: #fdecea;
+      color: var(--red);
+      border: 1px solid #f5c6c3;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-delete:hover {
+      background: var(--red);
+      color: white;
+    }
+    .btn-toggle {
+      flex: 1;
+      padding: 7px;
+      background: #e8f5e9;
+      color: var(--green);
+      border: 1px solid #c8e6c9;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-toggle:hover { background: var(--green); color: white; }
+
+    /* Loading / Empty */
+    .loading-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .loading-state .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .form-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <img src="https://vkb-bakery-cake.vercel.app/logo.JPEG" alt="VKB Logo" onerror="this.style.display='none'"/>
+    <div class="logo-text">
+      <h1>VKB Bakery</h1>
+      <span>Admin Panel</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-count" id="total-count">0 Items</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="container">
+  <h1 class="page-title">🎂 Manage Bakery Items</h1>
+  <p class="page-sub">Add new items, manage availability, and keep your menu fresh.</p>
+
+  <div class="layout">
+
+    <!-- ── INSERT FORM ── -->
+    <div class="form-card">
+      <h2>➕ Add New Item</h2>
+
+      <div class="form-group">
+        <label>Item Name *</label>
+        <input type="text" id="f-name" placeholder="e.g. Chocolate Fudge Cake"/>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="f-desc" placeholder="e.g. Rich & moist chocolate layers..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="f-price" placeholder="499"/>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="f-category">
+            <option value="">Select...</option>
+            <option value="chocolate">Chocolate</option>
+            <option value="fruit">Fruit</option>
+            <option value="premium">Premium</option>
+            <option value="designer">Designer</option>
+            <option value="classic">Classic</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Badge Emoji</label>
+          <input type="text" id="f-badge" placeholder="🍫"/>
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="text" id="f-image-url" placeholder="https://... or upload below"/>
+        </div>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label>Upload Image</label>
+        <div class="image-upload-area" id="upload-area">
+          <input type="file" id="f-image-file" accept="image/*" onchange="previewImage(event)"/>
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Drop image here or <strong>browse</strong></div>
+        </div>
+        <img id="image-preview" alt="preview"/>
+      </div>
+
+      <div class="form-group">
+        <div class="toggle-row">
+          <label class="toggle-item">
+            <input type="checkbox" id="f-available" checked/>
+            Available
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="f-popular"/>
+            Popular
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="insertItem()" id="submit-btn">
+        🎂 Add to Menu
+      </button>
+      <div class="form-msg" id="form-msg"></div>
+    </div>
+
+    <!-- ── ITEMS LIST ── -->
+    <div class="items-section">
+      <h2>All Menu Items</h2>
+      <p class="items-meta" id="items-meta">Loading...</p>
+
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="filterItems('all', this)">All</button>
+        <button class="tab-btn" onclick="filterItems('chocolate', this)">🍫 Chocolate</button>
+        <button class="tab-btn" onclick="filterItems('fruit', this)">🍓 Fruit</button>
+        <button class="tab-btn" onclick="filterItems('premium', this)">⭐ Premium</button>
+        <button class="tab-btn" onclick="filterItems('designer', this)">🎨 Designer</button>
+        <button class="tab-btn" onclick="filterItems('classic', this)">🎂 Classic</button>
+      </div>
+
+      <div class="items-grid" id="items-grid">
+        <div class="loading-state" style="grid-column:1/-1">
+          <div class="spinner"></div>
+          <p>Loading items...</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://bnvibraltvskfaheufqa.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJudmlicmFsdHZza2ZhaGV1ZnFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyOTcyODcsImV4cCI6MjA5NTg3MzI4N30.ZulaYQyUsxQNV4l_2kLUs6EfwhEt3N2hAoOPBPP3hoU';
+
+  const { createClient } = supabase;
+  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let allItems = [];
+  let currentFilter = 'all';
+  let uploadedImageUrl = '';
+
+  // ── LOAD ITEMS ──
+  async function loadItems() {
+    const { data, error } = await client
+      .from('bakery_items')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      document.getElementById('items-grid').innerHTML =
+        `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⚠️</div><p>${error.message}</p></div>`;
+      return;
+    }
+
+    allItems = data;
+    document.getElementById('total-count').textContent = `${data.length} Items`;
+    renderItems(data);
+  }
+
+  // ── RENDER ITEMS ──
+  function renderItems(items) {
+    const grid = document.getElementById('items-grid');
+    document.getElementById('items-meta').textContent =
+      `Showing ${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+    if (items.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">🧁</div>
+        <p>No items found. Add your first item!</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => `
+      <div class="item-card" id="card-${item.id}">
+        <div class="item-img" style="position:relative;">
+          ${item.image_url
+            ? `<img src="${item.image_url}" alt="${item.name}" onerror="this.style.display='none';this.parentElement.innerHTML+='<div class=\\'no-img\\'>${item.badge || '🎂'}</div>'">`
+            : `<div class="no-img">${item.badge || '🎂'}</div>`
+          }
+          ${item.is_popular ? `<span class="item-badge">POPULAR</span>` : ''}
+          ${!item.is_available ? `<div class="unavailable-overlay">UNAVAILABLE</div>` : ''}
+        </div>
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-desc">${item.description || 'No description'}</div>
+          <div class="item-footer">
+            <span class="item-price">₹${item.price}</span>
+            <span class="item-cat">${item.category}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn-toggle" onclick="toggleAvailability(${item.id}, ${item.is_available})">
+            ${item.is_available ? '🔴 Hide' : '🟢 Show'}
+          </button>
+          <button class="btn-delete" onclick="deleteItem(${item.id})">🗑 Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── FILTER ──
+  function filterItems(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = cat === 'all' ? allItems : allItems.filter(i => i.category === cat);
+    renderItems(filtered);
+  }
+
+  // ── IMAGE PREVIEW ──
+  function previewImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('image-preview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── UPLOAD IMAGE TO SUPABASE STORAGE ──
+  async function uploadImage(file) {
+    const ext = file.name.split('.').pop();
+    const fileName = `item_${Date.now()}.${ext}`;
+    const { data, error } = await client.storage
+      .from('bakery-images')
+      .upload(fileName, file, { cacheControl: '3600', upsert: false });
+
+    if (error) throw new Error('Image upload failed: ' + error.message);
+
+    const { data: urlData } = client.storage
+      .from('bakery-images')
+      .getPublicUrl(fileName);
+
+    return urlData.publicUrl;
+  }
+
+  // ── INSERT ITEM ──
+  async function insertItem() {
+    const name = document.getElementById('f-name').value.trim();
+    const desc = document.getElementById('f-desc').value.trim();
+    const price = document.getElementById('f-price').value.trim();
+    const category = document.getElementById('f-category').value;
+    const badge = document.getElementById('f-badge').value.trim();
+    const imageUrl = document.getElementById('f-image-url').value.trim();
+    const imageFile = document.getElementById('f-image-file').files[0];
+    const is_available = document.getElementById('f-available').checked;
+    const is_popular = document.getElementById('f-popular').checked;
+    const msg = document.getElementById('form-msg');
+    const btn = document.getElementById('submit-btn');
+
+    msg.className = 'form-msg';
+    msg.textContent = '';
+
+    if (!name || !price || !category) {
+      msg.className = 'form-msg error';
+      msg.textContent = '⚠️ Name, Price and Category are required!';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Saving...';
+
+    try {
+      let finalImageUrl = imageUrl;
+
+      // Upload image if file selected
+      if (imageFile) {
+        finalImageUrl = await uploadImage(imageFile);
+      }
+
+      const { error } = await client.from('bakery_items').insert([{
+        name,
+        description: desc,
+        price: parseFloat(price),
+        category,
+        badge,
+        image_url: finalImageUrl,
+        is_available,
+        is_popular
+      }]);
+
+      if (error) throw new Error(error.message);
+
+      msg.className = 'form-msg success';
+      msg.textContent = `✅ "${name}" added successfully!`;
+
+      // Clear form
+      document.getElementById('f-name').value = '';
+      document.getElementById('f-desc').value = '';
+      document.getElementById('f-price').value = '';
+      document.getElementById('f-category').value = '';
+      document.getElementById('f-badge').value = '';
+      document.getElementById('f-image-url').value = '';
+      document.getElementById('f-image-file').value = '';
+      document.getElementById('image-preview').style.display = 'none';
+      document.getElementById('f-available').checked = true;
+      document.getElementById('f-popular').checked = false;
+
+      loadItems();
+
+    } catch (err) {
+      msg.className = 'form-msg error';
+      msg.textContent = '❌ ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🎂 Add to Menu';
+    }
+  }
+
+  // ── DELETE ──
+  async function deleteItem(id) {
+    if (!confirm('Delete this item?')) return;
+    const { error } = await client.from('bakery_items').delete().eq('id', id);
+    if (error) { alert('Error: ' + error.message); return; }
+    document.getElementById('card-' + id)?.remove();
+    allItems = allItems.filter(i => i.id !== id);
+    document.getElementById('total-count').textContent = `${allItems.length} Items`;
+  }
+
+  // ── TOGGLE AVAILABILITY ──
+  async function toggleAvailability(id, current) {
+    const { error } = await client
+      .from('bakery_items')
+      .update({ is_available: !current })
+      .eq('id', id);
+    if (error) { alert('Error: ' + error.message); return; }
+    loadItems();
+  }
+
+  // ── INIT ──
+  loadItems();
+</script>
+</body>
+</html>
